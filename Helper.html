@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Word Cheat (HanzoRTX)</title>
+    <style>
+        body {
+            background-color: #0f0f0f;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 450px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        h1 { margin: 0; font-size: 20px; color: #ff9f43; text-shadow: 0 0 10px rgba(255, 159, 67, 0.3); }
+        
+        .count-badge {
+            background: #333;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #bbb;
+            border: 1px solid #444;
+        }
+
+        /* HANZO CREDIT (GLOWING) */
+        .hanzo-credit {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #a29bfe;
+            text-shadow: 0 0 10px #a29bfe;
+            opacity: 0.8;
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; text-shadow: 0 0 20px #a29bfe; }
+            100% { opacity: 0.6; }
+        }
+
+        /* PANIC BAR */
+        .panic-bar { display: flex; gap: 8px; }
+        .panic-btn {
+            background: #d63031;
+            color: white;
+            border: none;
+            padding: 14px 0;
+            flex: 1;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #b71515;
+            transition: transform 0.1s;
+        }
+        .panic-btn:active { transform: translateY(4px); box-shadow: none; }
+
+        /* INPUT */
+        input {
+            padding: 18px;
+            font-size: 26px;
+            border-radius: 12px;
+            border: 2px solid #333;
+            background: #1e1e1e;
+            color: white;
+            text-align: center;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+        input:focus { outline: none; border-color: #a29bfe; background: #252525; }
+
+        /* CONTROLS */
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-mode { background: #636e72; color: white; }
+        .btn-reset { background: #2d3436; color: #ff7675; border: 1px solid #ff7675; }
+        
+        .btn-search { 
+            grid-column: span 2; 
+            background: #00b894; 
+            color: #000; 
+            font-size: 18px;
+            padding: 16px;
+            box-shadow: 0 4px 0 #008f72;
+        }
+        .btn-search:active { transform: translateY(4px); box-shadow: none; }
+
+        /* RESULT AREA */
+        .result-box {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid #333;
+            min-height: 90px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .word {
+            font-size: 32px;
+            font-weight: 900;
+            color: #00b894;
+            word-break: break-all;
+            line-height: 1.1;
+            margin-bottom: 10px;
+            user-select: all;
+            text-shadow: 0 0 15px rgba(0, 184, 148, 0.2);
+        }
+        .meta { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* COPY BUTTON */
+        .copy-btn {
+            background: #0984e3;
+            color: white;
+            width: 100%;
+            border-radius: 30px;
+            margin-top: 10px;
+            display: none;
+            padding: 12px;
+            box-shadow: 0 4px 0 #076cab;
+        }
+        .copy-btn:active { transform: translateY(4px); box-shadow: none; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Word Cheat ⚡</h1>
+            <div class="count-badge" id="status">Wait...</div>
+        </div>
+
+        <div class="panic-bar">
+            <button class="panic-btn" onclick="quickSearch('x')">X</button>
+            <button class="panic-btn" onclick="quickSearch('z')">Z</button>
+            <button class="panic-btn" onclick="quickSearch('q')">Q</button>
+            <button class="panic-btn" onclick="quickSearch('j')">J</button>
+        </div>
+
+        <input type="text" id="inputBox" placeholder="TAP HERE" autocomplete="off" onfocus="this.value=''">
+        
+        <div class="controls">
+            <button class="btn-mode" id="modeBtn" onclick="cycleMode()">Mode: Random</button>
+            <button class="btn-reset" onclick="resetHistory()">Reset (0)</button>
+            <button class="btn-search" onclick="findWord()">SEARCH</button>
+        </div>
+
+        <div class="result-box">
+            <div class="word" id="resultText">...</div>
+            <div class="meta" id="metaInfo"></div>
+            <button class="copy-btn" id="copyBtn" onclick="tryCopy()">COPY WORD</button>
+        </div>
+
+        <div class="hanzo-credit">Made by HanzoRTX</div>
+    </div>
+
+    <script>
+        const WORD_LIST_URL = "https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt";
+        
+        const GOD_WORDS = [
+            "supercalifragilisticexpialidocious",
+            "pneumonoultramicroscopicsilicovolcanoconiosis",
+            "pseudopseudohypoparathyroidism",
+            "floccinaucinihilipilification",
+            "antidisestablishmentarianism",
+            "honorificabilitudinitatibus",
+            "thyroparathyroidectomized",
+            "dichlorodiphenyltrichloroethane",
+            "radioimmunoelectrophoresis",
+            "psychoneuroendocrinological",
+            "hippopotomonstrosesquippedaliophobia"
+        ];
+
+        let allWords = [];
+        let usedWords = new Set(); 
+        let modes = ["Random", "Longest", "Shortest"];
+        let currentMode = 0;
+        let isLoaded = false;
+        
+        const statusEl = document.getElementById("status");
+        const inputEl = document.getElementById("inputBox");
+        const resultEl = document.getElementById("resultText");
+        const metaEl = document.getElementById("metaInfo");
+        const copyBtn = document.getElementById("copyBtn");
+        const modeBtn = document.getElementById("modeBtn");
+        const resetBtn = document.querySelector(".btn-reset");
+
+        async function loadWords() {
+            try {
+                const response = await fetch(WORD_LIST_URL);
+                const text = await response.text();
+                allWords = text.split(/\r?\n/).concat(GOD_WORDS);
+                isLoaded = true;
+                statusEl.innerText = `${Math.floor(allWords.length / 1000)}k Live`;
+                statusEl.style.color = "#00b894";
+                statusEl.style.borderColor = "#00b894";
+            } catch (err) {
+                statusEl.innerText = "Offline Mode";
+                allWords = GOD_WORDS.concat(["apple","banana","cat","dog","elephant","fish","gorilla","house"]);
+                isLoaded = true;
+            }
+        }
+
+        function quickSearch(letter) {
+            inputEl.value = letter;
+            findWord();
+        }
+
+        function findWord() {
+            if (!isLoaded) return;
+            let prefix = inputEl.value.trim().toLowerCase();
+            if (prefix === "deess") prefix = "dees"; 
+
+            if (!prefix) return;
+
+            const candidates = allWords.filter(word => 
+                word.startsWith(prefix) && 
+                word.length > prefix.length &&
+                !usedWords.has(word)
+            );
+
+            if (candidates.length === 0) {
+                const allMatches = allWords.filter(w => w.startsWith(prefix));
+                if (allMatches.length > 0) {
+                    resultEl.innerText = "All Used!";
+                    metaEl.innerText = "Press Reset";
+                } else {
+                    resultEl.innerText = "No Match";
+                    metaEl.innerText = "";
+                }
+                resultEl.style.color = "#ff7675";
+                copyBtn.style.display = "none";
+                return;
+            }
+
+            let chosen;
+            const mode = modes[currentMode];
+            
+            if (mode === "Shortest") {
+                candidates.sort((a, b) => a.length - b.length);
+                chosen = candidates[0];
+            } else if (mode === "Longest") {
+                candidates.sort((a, b) => b.length - a.length);
+                chosen = candidates[0];
+            } else {
+                chosen = candidates[Math.floor(Math.random() * candidates.length)];
+            }
+
+            usedWords.add(chosen);
+            updateResetBtn();
+
+            resultEl.innerText = chosen;
+            resultEl.style.color = "#00b894";
+            metaEl.innerText = `LEN: ${chosen.length}`;
+            copyBtn.style.display = "block";
+        }
+
+        function cycleMode() {
+            currentMode = (currentMode + 1) % modes.length;
+            modeBtn.innerText = "Mode: " + modes[currentMode];
+        }
+
+        function resetHistory() {
+            usedWords.clear();
+            updateResetBtn();
+            resultEl.innerText = "History Cleared";
+            resultEl.style.color = "#fff";
+            copyBtn.style.display = "none";
+        }
+
+        function updateResetBtn() {
+            resetBtn.innerText = `Reset (${usedWords.size})`;
+        }
+
+        function tryCopy() {
+            const text = resultEl.innerText;
+            if (!text || text.includes(" ")) return;
+
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                const originalText = copyBtn.innerText;
+                copyBtn.innerText = "COPIED!";
+                copyBtn.style.background = "#00b894";
+                
+                inputEl.value = "";
+                
+                setTimeout(() => {
+                    copyBtn.innerText = originalText;
+                    copyBtn.style.background = "#0984e3";
+                }, 800);
+            } catch (err) {}
+            document.body.removeChild(textArea);
+        }
+
+        inputEl.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") findWord();
+        });
+
+        loadWords();
+    </script>
+</body>
+</html>
